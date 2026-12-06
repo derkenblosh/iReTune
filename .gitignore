@@ -1,0 +1,19 @@
+# secrets / local config
+.env
+*.env
+!*.env.example
+soloist.env
+# runtime state and logs
+data/
+cache/
+*.log
+*.log.1
+*.bak*
+ntsp_logic.py.bak-*
+# python / editor
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+# test output
+tests/out/

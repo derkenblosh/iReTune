@@ -1,0 +1,32 @@
+# Onkyo TX-NR801 Spotify bridge (Spotify Soloist -> MP3 stream on :8097). Run:  docker compose up -d --build
+# Needs: bridge/soloist.env (your own SOLOIST_API_KEY) and optionally bridge/.env (see .env.example).
+services:
+  onkyo-bridge:
+    build: .
+    image: onkyo-bridge:local
+    container_name: onkyo-bridge
+    network_mode: host          # mDNS/zeroconf for Spotify Connect (+ NTSP UDP discovery if NTSP_ENABLE=1)
+    restart: unless-stopped
+    env_file:
+      - ./soloist.env           # SOLOIST_API_KEY=... (private, chmod 600, gitignored - never commit)
+    volumes:
+      - ./data:/data            # /data/soloist (Spotify session + ws.port), /data/bin (downloaded Soloist build), resume.json
+      - ./cache:/cache          # Soloist cache dir
+    environment:
+      SPOTIFY_NAME: "${SPOTIFY_NAME:-Onkyo TX-NR801}"
+      NTSP_NAME: "${NTSP_NAME:-onkyo-bridge}"
+      NTSP_ENABLE: "${NTSP_ENABLE:-0}"         # 0 = audio/Spotify only (use the PC front); 1 = built-in NTSP server
+      NTSP_CMND_PORT: "${NTSP_CMND_PORT:-60096}"
+      NTSP_PUSH_PORT: "${NTSP_PUSH_PORT:-60097}"
+      NTSP_DISCOVERY: "${NTSP_DISCOVERY:-1}"   # only matters when NTSP_ENABLE=1
+      STATUS_PORT: "8097"
+      STATUS_BIND: "${STATUS_BIND:-0.0.0.0}"
+      SOLOIST_WS_PORT: "57100"                 # Soloist WebSocket API, bound to 127.0.0.1 only
+      SOLOIST_MAX_AGE_DAYS: "75"               # re-download before the 90-day build expiry
+      INITIAL_VOLUME: "100"
+      PREBUF_SEC: "2.0"
+      PLAY_ON_LOGIN: "auto"                    # auto | always | never
+      TZ: "${TZ:-UTC}"
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
