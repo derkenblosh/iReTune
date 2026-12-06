@@ -1,10 +1,11 @@
-# Onkyo TX-NR801 Spotify bridge (Spotify Soloist -> MP3 stream on :8097). Run:  docker compose up -d --build
+# iReTune — Spotify for Onkyo Net-Tune receivers (TX-NR801 tested)
+# Run:  docker compose up -d --build
 # Needs: bridge/soloist.env (your own SOLOIST_API_KEY) and optionally bridge/.env (see .env.example).
 services:
-  onkyo-bridge:
+  iretune-bridge:
     build: .
-    image: onkyo-bridge:local
-    container_name: onkyo-bridge
+    image: iretune-bridge:local
+    container_name: iretune-bridge
     network_mode: host          # mDNS/zeroconf for Spotify Connect (+ NTSP UDP discovery if NTSP_ENABLE=1)
     restart: unless-stopped
     env_file:
@@ -14,7 +15,7 @@ services:
       - ./cache:/cache          # Soloist cache dir
     environment:
       SPOTIFY_NAME: "${SPOTIFY_NAME:-Onkyo TX-NR801}"
-      NTSP_NAME: "${NTSP_NAME:-onkyo-bridge}"
+      NTSP_NAME: "${NTSP_NAME:-iretune-bridge}"
       NTSP_ENABLE: "${NTSP_ENABLE:-0}"         # 0 = audio/Spotify only (use the PC front); 1 = built-in NTSP server
       NTSP_CMND_PORT: "${NTSP_CMND_PORT:-60096}"
       NTSP_PUSH_PORT: "${NTSP_PUSH_PORT:-60097}"

@@ -1,4 +1,6 @@
-# HOWTO: Spotify on an Onkyo TX-NR801 (no-IR-blaster build, v0.1.0-beta)
+# HOWTO: iReTune — Spotify for Onkyo Net-Tune receivers (TX-NR801 tested)
+
+No-IR-blaster build, v0.1.0-beta.
 
 Time needed: about 30 minutes. You need: the receiver on your LAN (wired), a Linux machine with Docker (always on),
 a Windows PC on the same LAN (always on while you listen), a Spotify **Premium** account to generate a Soloist API key,
@@ -25,7 +27,7 @@ git clone <this repo> && cd <repo>/bridge
 cp soloist.env.example soloist.env && chmod 600 soloist.env     # then edit: SOLOIST_API_KEY=<your own key>
 cp .env.example .env                                            # defaults are fine; NTSP_ENABLE=0
 docker compose up -d --build
-docker logs -f onkyo-bridge
+docker logs -f iretune-bridge
 ```
 
 Get your Soloist key from Spotify for Developers (Soloist API key; the generating account needs Premium). It is personal:
@@ -76,7 +78,8 @@ On the TX-NR801 (check your manual's Net-Tune/client section; menu wording may d
    The display shows **"Admin: <title>/<artist>"**. The "Admin:" prefix is added by the receiver's firmware to any server-started play and cannot be changed.
 3. Change track, pause, resume: the display text updates (each update makes the receiver re-read the song; there can be a brief gap).
 
-Control playback from the Spotify app. Simple HTTP controls exist on the bridge: `/pause`, `/play_spotify`, `/skip_next`, `/skip_prev`, `/activate_play`.
+Control playback from the Spotify app, or from the bridge HTTP endpoints: `/pause`, `/play_spotify`, `/skip_next`, `/skip_prev`, `/activate_play`.
+The receiver's own play, skip and pause buttons are not mapped to Spotify in this build (the front never saw a next/prev/pause opcode from the receiver; skip and pause events in testing always originated in Spotify, after which the front only refreshed the display).
 
 ## Standby and the Radio tip
 
@@ -146,7 +149,7 @@ Test hooks on the front status port: `/postsim` (act as if the receiver just rep
 
 ## Troubleshooting
 
-Logs: `docker logs onkyo-bridge`, `front\ntsp_front.log`, status pages `:8097/status` and `127.0.0.1:8099/status`.
+Logs: `docker logs iretune-bridge`, `front\ntsp_front.log`, status pages `:8097/status` and `127.0.0.1:8099/status`.
 
 ### The receiver does not list my PC
 - Same subnet? Windows network profile **Private**? Ran `open-firewall.ps1`? Another NTSP server (Net-Tune Central) running anywhere?
@@ -156,7 +159,7 @@ Logs: `docker logs onkyo-bridge`, `front\ntsp_front.log`, status pages `:8097/st
 
 ### Spotify does not show "Onkyo TX-NR801"
 - Bridge host must be on the same network as your phone; mDNS must pass (no client isolation, multicast not blocked).
-- `docker logs onkyo-bridge`: is Soloist starting, is the API key set (the log prints `--api-key <SOLOIST_API_KEY>`, never the key)? Expired build -> `curl .../update-soloist`.
+- `docker logs iretune-bridge`: is Soloist starting, is the API key set (the log prints `--api-key <SOLOIST_API_KEY>`, never the key)? Expired build -> `curl .../update-soloist`.
 - Premium needed to create the key; Soloist always needs the key at start-up.
 
 ### Spotify plays but the receiver is silent / stays on "Connecting..."
@@ -182,7 +185,7 @@ The front refuses NTSP opcodes 0x300-0x3ff (the firmware-update range) whatever 
 ## Known limitations
 
 - Tested on a single TX-NR801 (firmware as shipped), Windows front, Linux Docker bridge. Everything else is untested.
-- The receiver's own buttons/remote do not control Spotify. Input/power switching needs a remote or an IR blaster (planned as a separate build).
+- The receiver's play, skip and pause buttons are not mapped to Spotify; use the Spotify app (or the bridge HTTP endpoints). Input/power switching needs a remote or an IR blaster (planned as a separate build).
 - Standby must be done while on NET AUDIO > Radio for automatic recovery.
 - The bridge also contains a built-in NTSP server (`NTSP_ENABLE=1`), but in testing the receiver found a Windows front and never connected to the in-container server (cause unresolved), so it is experimental.
 - One receiver, one Spotify device, one stream (all Spotify users share the same Connect device).

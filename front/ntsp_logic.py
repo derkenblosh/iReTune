@@ -1,3 +1,6 @@
+# iReTune originally created by derkenblosh — https://github.com/derkenblosh/iReTune — Support: https://ko-fi.com/derkenblosh
+# Additional terms under GPL-3.0 Section 7(b): preserve the attribution line above, unmodified,
+# in source headers, the README, and any Appropriate Legal Notices. See ADDITIONAL-TERMS.md.
 """ntsp_logic.py - hot-reloadable NTSP protocol logic for ntsp_shell.py (TX-NR801 Spotify front).
 
 Edit this file and the shell reloads it (mtime change or GET /reload) after compile + selftest(); a failing file is

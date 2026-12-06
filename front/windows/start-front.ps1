@@ -1,5 +1,5 @@
 <#
-.SYNOPSIS  Start the NTSP front (ntsp_shell.py) hidden in the background on Windows.
+.SYNOPSIS  Start the iReTune NTSP front (ntsp_shell.py) hidden in the background on Windows.
 .DESCRIPTION
   Reads settings from ..\.env (copy ..\.env.example first and set BACKEND). Logs to ..\ntsp_front.log.
   The front holds the receiver's NTSP session, so STOPPING IT DROPS THAT SESSION. For that reason this script refuses

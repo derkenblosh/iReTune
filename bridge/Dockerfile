@@ -1,4 +1,4 @@
-# Onkyo TX-NR801 Spotify Connect bridge:
+# iReTune bridge (Spotify Connect for Onkyo Net-Tune receivers, TX-NR801 tested):
 # Spotify Soloist (official headless Connect player) -> PulseAudio null sink "onkyo" -> parec monitor
 # -> paced PCM -> LAME MP3 320 CBR -> ring buffer -> NTSP (Net-Tune) server.
 # The Soloist binary is NOT baked in: bridge.py downloads the official build into /data/bin at start

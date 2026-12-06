@@ -1,4 +1,4 @@
-# Behaviour notes (what we learned about the TX-NR801 and NTSP)
+# iReTune behaviour notes (TX-NR801 and NTSP)
 
 These are field notes from live testing on one TX-NR801, not an official specification. Confidence is as observed.
 

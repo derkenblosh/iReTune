@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# iReTune originally created by derkenblosh — https://github.com/derkenblosh/iReTune — Support: https://ko-fi.com/derkenblosh
+# Additional terms under GPL-3.0 Section 7(b): preserve the attribution line above, unmodified,
+# in source headers, the README, and any Appropriate Legal Notices. See ADDITIONAL-TERMS.md.
 """ntsp_shell.py - minimal, long-lived NTSP front shell for the Onkyo TX-NR801 (runs on a PC on the receiver's LAN).
 
 The SHELL owns everything that must survive logic updates: the UDP discovery socket, TCP listeners, the receiver's
@@ -21,6 +24,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 E = os.environ.get
 HERE = os.path.dirname(os.path.abspath(__file__))
+ATTRIBUTION = 'iReTune originally created by derkenblosh — https://github.com/derkenblosh/iReTune — Support: https://ko-fi.com/derkenblosh'
 
 def _load_dotenv(path):
     """Minimal .env reader: KEY=VALUE lines, # comments, optional quotes. Existing environment variables win."""
@@ -38,7 +42,7 @@ P_CMND = int(E('FRONT_CMND', '60096')); P_PUSH = int(E('FRONT_PUSH', '60097'))
 UDP_ON = E('FRONT_UDP', '1') == '1'
 NAME = E('FRONT_NAME', socket.gethostname()).encode()[:63]
 MAC = bytes.fromhex(E('FRONT_MAC', '005056C00008'))
-BACKEND = E('BACKEND', 'http://127.0.0.1:8097').rstrip('/')   # the onkyo-bridge status/stream port
+BACKEND = E('BACKEND', 'http://127.0.0.1:8097').rstrip('/')   # the iReTune bridge status/stream port
 ST_PORT = int(E('FRONT_STATUS_PORT', '8099'))
 LOGF = E('FRONT_LOG', os.path.join(HERE, 'ntsp_front.log'))
 LOGIC_PATH = E('FRONT_LOGIC', os.path.join(HERE, 'ntsp_logic.py'))
@@ -325,7 +329,8 @@ class H(BaseHTTPRequestHandler):
             ok = reload_logic('http /reload'); return self._j({'reloaded': ok, 'last': LAST_RELOAD})
         r = L('http', self.path)
         if isinstance(r, dict) and r: return self._j(r)
-        self._j({'shell': {'version': SHELL_VERSION, 'logic': getattr(LOGIC, 'VERSION', None), 'last_reload': LAST_RELOAD},
+        self._j({'attribution': ATTRIBUTION,
+                 'shell': {'version': SHELL_VERSION, 'logic': getattr(LOGIC, 'VERSION', None), 'last_reload': LAST_RELOAD},
                  'source': {'stream_connected': SRC.connected, 'real_bytes': SRC.real_bytes, 'silence_frames': SRC.sil_frames,
                             'reconnects': SRC.reconnects, 'ring_end': RING.end},
                  'receiver': {'connected': bool(CL.cmnd), 'push': bool(CL.push), 'addr': CL.addr and CL.addr[0],
@@ -338,6 +343,7 @@ class H(BaseHTTPRequestHandler):
 def main():
     log('ntsp_shell %s starting: cmnd %d push %d udp %s name %s backend %s logic %s'
         % (SHELL_VERSION, P_CMND, P_PUSH, UDP_ON, NAME.decode(), BACKEND, LOGIC_PATH))
+    log(ATTRIBUTION)
     if not reload_logic('startup'): raise SystemExit('ntsp_logic.py failed to load - not starting')
     for f in (backend_stream, silence_filler, meta_loop, tick_loop, keepalive, logic_watch):
         threading.Thread(target=f, daemon=True).start()

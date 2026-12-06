@@ -1,4 +1,10 @@
-# Onkyo Net-Tune Spotify Bridge (beta, no-IR-blaster build)
+# iReTune
+
+Spotify for Onkyo Net-Tune receivers (TX-NR801 tested).
+
+Licensed under GPL-3.0. See [LICENSE](LICENSE) and [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md).
+
+> iReTune originally created by derkenblosh — https://github.com/derkenblosh/iReTune — Support: https://ko-fi.com/derkenblosh
 
 Play **Spotify** through an old **Onkyo TX-NR801** (2005, Net-Tune era) over the network. Pick the receiver as a device in
 the Spotify app and the music comes out of the amp, with the song title and artist on the receiver's display.
@@ -18,6 +24,8 @@ are used here only to say what this works with. Personal, non-commercial use.
 - **Spotify Connect playback**: shows up in the Spotify app as a device (default name "Onkyo TX-NR801"); needs a Spotify
   Premium account to set up Soloist (see [Licensing notes](#licensing-notes)); once running, anyone on your account can cast to it.
 - **Now-playing text**: title/artist on the receiver display, updated on track change and pause/resume.
+- **Control from the Spotify app** (or the bridge's HTTP endpoints: `/pause`, `/play_spotify`, `/skip_next`, `/skip_prev`).
+  The receiver's own play, skip and pause buttons are **not** mapped to Spotify in this build (see [Known limitations](#known-limitations) in the HOWTO).
 - **Auto-resume**: if the bridge restarts, or the receiver reconnects, Spotify is re-activated and playback resumes.
 - **Standby recovery**: leave the receiver on *NET AUDIO > Radio* when you switch it to standby. When you power it on again
   it logs back in by itself, Spotify resumes, and the display is refreshed. (If you leave it on the Net-Tune music server
@@ -28,16 +36,15 @@ are used here only to say what this works with. Personal, non-commercial use.
 - **Hot-reloadable logic**: the protocol behaviour lives in `front/ntsp_logic.py`; edit it and it is reloaded without
   dropping the receiver's session (with compile + self-test + automatic rollback on error).
 
-What it does **not** do (yet): control Spotify from the receiver's buttons/remote (use the Spotify app; the bridge also
-has simple HTTP endpoints for pause/skip), switch the receiver's input or power (that is the IR-blaster variant), or run
-multiple receivers.
+What it does **not** do (yet): map the receiver's transport buttons to Spotify, switch the receiver's input or power
+(that is the IR-blaster variant), or run multiple receivers.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
   phone["Spotify app<br/>(phone / PC)"] -- "Spotify Connect<br/>(LAN, mDNS)" --> soloist
-  subgraph dock["Docker host (Linux): onkyo-bridge"]
+  subgraph dock["Docker host (Linux): iretune-bridge"]
     soloist["Spotify Soloist<br/>(official headless player)"] --> pulse["PulseAudio<br/>null sink"]
     pulse --> enc["pacer + ffmpeg<br/>MP3 320k CBR"]
     enc --> http["HTTP :8097<br/>/stream.mp3  /status"]
@@ -74,7 +81,7 @@ Full steps, network notes, tunables and troubleshooting: **[HOWTO.md](HOWTO.md)*
 | `front/ntsp_shell.py` | Long-lived NTSP front: sockets, session, keepalive, discovery, ring buffer, hot reload |
 | `front/ntsp_logic.py` | Hot-reloadable protocol logic, resume, fades (`logic-2026-12-06l`) |
 | `front/windows/` | `start-front.ps1`, `stop-front.ps1`, `open-firewall.ps1` |
-| `bridge/` | Docker image source: `bridge.py`, `Dockerfile`, `start.sh`, `docker-compose.yml`, env examples |
+| `bridge/` | Docker image source: `bridge.py`, `Dockerfile`, `start.sh`, `docker-compose.yml`, env examples (`iretune-bridge`) |
 | `tests/` | Offline smoke test (mock bridge + fake receiver), optional discovery test |
 
 ## Tests
@@ -88,9 +95,14 @@ auto-resume after a bridge restart.
 If this saved your old receiver from the closet, you can buy me a coffee on Ko-fi: **<https://ko-fi.com/derkenblosh>**.
 Entirely optional, and thank you.
 
+The same line is the author attribution that [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md) asks downstream versions to keep
+(in source headers, this README, and any About/credits screen). It also appears on the bridge at `http://<bridge-host>:8097/`
+and in the front's startup log.
+
 ## Licensing notes
 
-- This project is licensed under the **GNU GPL v3** (GPL-3.0): see [LICENSE](LICENSE). Copyright (C) 2026 the project authors.
+- Licensed under **GPL-3.0**. See [LICENSE](LICENSE) (the unmodified GNU GPL v3 text) and [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md)
+  (Section 7(b) preservation of the author attribution above).
 - **Spotify Soloist is not included and not redistributed.** The bridge downloads the official build from Spotify at start-up,
   using *your own* personal API key (Spotify Premium needed to generate it). Do not share your key or commit it.
   Using Soloist means you accept the Spotify Terms; check they fit your use. Soloist builds expire after 90 days; the bridge refreshes them.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mock onkyo-bridge (env FRONT_DIR = dir holding ntsp_shell.py, default ../front): /stream.mp3 (silence frames, real time), /status ("Song k" every TRACK_SECS, paused when k%4==3),
+"""Mock iReTune bridge (env FRONT_DIR = dir holding ntsp_shell.py, default ../front): /stream.mp3 (silence frames, real time), /status ("Song k" every TRACK_SECS, paused when k%4==3),
 /activate_play. Usage: port track_secs [restarted]  ('restarted' = come up paused/inactive until /activate_play)"""
 import json, sys, time, os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer

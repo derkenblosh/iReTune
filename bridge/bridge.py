@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Onkyo TX-NR801 Spotify Connect bridge.
+# iReTune originally created by derkenblosh — https://github.com/derkenblosh/iReTune — Support: https://ko-fi.com/derkenblosh
+# Additional terms under GPL-3.0 Section 7(b): preserve the attribution line above, unmodified,
+# in source headers, the README, and any Appropriate Legal Notices. See ADDITIONAL-TERMS.md.
+"""iReTune bridge: Spotify Connect for Onkyo Net-Tune receivers (TX-NR801 tested).
 
 Spotify Soloist (official headless Spotify Connect player, WebSocket API on 127.0.0.1) -> PulseAudio null sink
 "onkyo" -> parec of onkyo.monitor -> real-time paced S16LE PCM (silence when paused)
@@ -13,6 +16,7 @@ import json, os, select, socket, struct, subprocess, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 E = os.environ.get
+ATTRIBUTION = 'iReTune originally created by derkenblosh — https://github.com/derkenblosh/iReTune — Support: https://ko-fi.com/derkenblosh'
 SPOTIFY_NAME = E('SPOTIFY_NAME', 'Onkyo TX-NR801')
 NTSP_NAME = E('NTSP_NAME', socket.gethostname())[:63]
 NTSP_ENABLE = E('NTSP_ENABLE', '1') == '1'
@@ -541,6 +545,12 @@ class H(BaseHTTPRequestHandler):
         b = json.dumps(o, indent=1).encode(); self.send_response(code)
         self.send_header('Content-Type', 'application/json'); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_GET(self):
+        if self.path.split('?', 1)[0] in ('/', '/about', '/legal'):
+            body = (ATTRIBUTION + '\nLicensed under GPL-3.0. See LICENSE and ADDITIONAL-TERMS.md.\n').encode()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/plain; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers(); self.wfile.write(body); return
         if self.path.startswith('/play') and not self.path.startswith('/play_spotify'):
             return self._j({'pushed': push_play('http /play')})
         if self.path.startswith('/activate_play'):
@@ -565,13 +575,15 @@ class H(BaseHTTPRequestHandler):
                              'last_pcm_age_s': round(time.time() - AUDIO.last_pcm, 1) if AUDIO.last_pcm else None},
                  'soloist': {'version': AUDIO.soloist_ver, 'build_age_days': None if AUDIO.soloist_age is None else round(AUDIO.soloist_age, 1),
                              'ws': AUDIO.ws_ok, 'logged_in': AUDIO.logged_in, 'active': AUDIO.active, 'volume': AUDIO.volume},
+                 'attribution': ATTRIBUTION,
                  'encoder': {'mp3_bytes': AUDIO.bytes_out, 'ring_start': RING.start, 'ring_end': RING.end},
                  'receiver': {'ntsp_enabled': NTSP_ENABLE, 'connected': bool(CL.cmnd), 'push': bool(CL.push),
                               'addr': CL.addr and CL.addr[0], 'status': CL.status, 'streaming': streaming(),
                               'reads': CL.reads, 'lag_s': round((RING.end - CL.base) / 40000, 1) if CL.selected else None}})
 
 def main():
-    log('onkyo-bridge starting: spotify name %r, ntsp %s (cmnd %d push %d discovery %s)' % (SPOTIFY_NAME, NTSP_ENABLE, PORT_CMND, PORT_PUSH, DISCOVERY))
+    log('iretune-bridge starting: spotify name %r, ntsp %s (cmnd %d push %d discovery %s)' % (SPOTIFY_NAME, NTSP_ENABLE, PORT_CMND, PORT_PUSH, DISCOVERY))
+    log(ATTRIBUTION)
     AUDIO.start()
     if NTSP_ENABLE:
         threading.Thread(target=listener, args=(PORT_CMND, cmnd_loop), daemon=True).start()

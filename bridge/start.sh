@@ -1,4 +1,5 @@
 #!/bin/sh
+# iReTune: PulseAudio user session + null sink, then the bridge.
 # PulseAudio (user mode, no default.pa -> no suspend-on-idle) with a single 44.1 kHz stereo null sink "onkyo".
 # Soloist plays into it; bridge.py records onkyo.monitor with parec.
 set -e
