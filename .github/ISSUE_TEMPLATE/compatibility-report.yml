@@ -1,0 +1,90 @@
+name: Compatibility report
+description: Tell us whether iReTune works with your receiver model
+title: "Compatibility: "
+labels: [compatibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for trying iReTune and reporting how it went with your amp.
+        After a short session (play a song, and if you can, standby then power on while on iRadio), run `front/windows/compat-check.ps1` or `python front/compat_check.py` and paste the summary below. The helper strips IP addresses and MACs.
+        See the [compatibility list](https://github.com/derkenblosh/iReTune/blob/main/COMPATIBILITY.md).
+  - type: input
+    id: model
+    attributes:
+      label: Receiver model
+      description: As printed on the unit, e.g. TX-NR801
+      placeholder: TX-NR801
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware / Net-Tune version
+      description: If you know it; otherwise leave blank
+      placeholder: e.g. as shipped, or a version from the receiver menu
+  - type: input
+    id: front_os
+    attributes:
+      label: Front host OS
+      description: The PC running ntsp_shell.py
+      placeholder: e.g. Windows 11, Ubuntu 22.04
+    validations:
+      required: true
+  - type: dropdown
+    id: discovery
+    attributes:
+      label: Discovery
+      description: Does the receiver find the iReTune front in the NET AUDIO / music server list?
+      options: [works, partial, no, untested]
+    validations:
+      required: true
+  - type: dropdown
+    id: login
+    attributes:
+      label: Login / connect
+      options: [works, partial, no, untested]
+    validations:
+      required: true
+  - type: dropdown
+    id: playback
+    attributes:
+      label: Playback
+      options: [works, partial, no, untested]
+    validations:
+      required: true
+  - type: dropdown
+    id: track_text
+    attributes:
+      label: Track text
+      description: Title and artist on the receiver display
+      options: [works, partial, no, untested]
+    validations:
+      required: true
+  - type: dropdown
+    id: standby_recovery
+    attributes:
+      label: Standby recovery
+      description: Comes back by itself after standby or a power cycle, without using iRadio
+      options: [works, partial, no, untested]
+    validations:
+      required: true
+  - type: dropdown
+    id: iradio_workaround
+    attributes:
+      label: iRadio workaround
+      description: Leave or switch the receiver to NET AUDIO > Radio (iRadio), then standby / power on — does it reconnect and resume?
+      options: [works, partial, no, untested]
+    validations:
+      required: true
+  - type: textarea
+    id: selftest
+    attributes:
+      label: Self-test output
+      description: Paste the output of compat-check.ps1 / compat_check.py
+      render: text
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything else that would help (what you heard, what the display showed). Please don't paste IPs or MACs.

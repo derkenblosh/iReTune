@@ -25,19 +25,33 @@ are used here only to say what this works with. Personal, non-commercial use.
   Premium account to set up Soloist (see [Licensing notes](#licensing-notes)); once running, anyone on your account can cast to it.
 - **Now-playing text**: title/artist on the receiver display, updated on track change and pause/resume.
 - **Control from the Spotify app** (or the bridge's HTTP endpoints: `/pause`, `/play_spotify`, `/skip_next`, `/skip_prev`).
-  The receiver's own play, skip and pause buttons are **not** mapped to Spotify in this build (see [Known limitations](#known-limitations) in the HOWTO).
-- **Auto-resume**: if the bridge restarts, or the receiver reconnects, Spotify is re-activated and playback resumes.
-- **Standby recovery**: leave the receiver on *NET AUDIO > Radio* when you switch it to standby. When you power it on again
-  it logs back in by itself, Spotify resumes, and the display is refreshed. (If you leave it on the Net-Tune music server
-  input in standby, the network chip can hang; see [HOWTO](HOWTO.md#standby-and-the-radio-tip).)
+  Play, pause, and skip from the receiver or its remote are coming in a future release and will be optional.
+- **Auto-resume**: if the bridge restarts, or the receiver comes back after standby, Spotify is re-activated and playback resumes.
+  Automatic reconnect after standby or a power cycle is only partly working right now; the simple workaround is to use the
+  receiver's **iRadio** function (NET AUDIO > Radio) — leave or switch it there, and it reconnects and resumes (see
+  [HOWTO](HOWTO.md#standby-and-the-radio-tip)).
 - **Fade-in and masked redraw**: after a reconnect the audio fades in softly, and the one unavoidable ~0.8 s audio gap the
   display refresh causes (the receiver re-reads the song) is hidden behind a short quiet window plus a fade-up. Done by
   lowering the MP3 gain inside the stream, never by touching Spotify's or the receiver's volume.
 - **Hot-reloadable logic**: the protocol behaviour lives in `front/ntsp_logic.py`; edit it and it is reloaded without
   dropping the receiver's session (with compile + self-test + automatic rollback on error).
 
-What it does **not** do (yet): map the receiver's transport buttons to Spotify, switch the receiver's input or power
-(that is the IR-blaster variant), or run multiple receivers.
+## Roadmap
+
+- Play, pause, and skip from the receiver or its remote, in a future release and optional (you can keep using the Spotify app).
+- An IR-blaster variant, planned separately, for people who want the software to switch the receiver's input or power. This no-blaster build will stay available on its own.
+
+## Known limitations
+
+- Automatic reconnect after standby or a power cycle is only partly working. For now, use the receiver's **iRadio** function (NET AUDIO > Radio): leave or switch it there, and it reconnects and resumes.
+- Play, pause, and skip from the receiver are not available yet; use the Spotify app. They're planned as an optional feature.
+- Tested on one TX-NR801. Other Net-Tune-era Onkyo/Integra receivers will probably work, but nobody has tried.
+
+## Is my receiver supported?
+
+The [TX-NR801 is verified](COMPATIBILITY.md). Other Net-Tune-era Onkyo/Integra receivers that speak NTSP (ports 60096/60097) will probably work, but we need reports to say so.
+
+After you've tried iReTune, run `front/windows/compat-check.ps1` (or `python front/compat_check.py`) and [open a compatibility report](https://github.com/derkenblosh/iReTune/issues/new?template=compatibility-report.yml). The helper prints a pasteable summary and strips addresses. A live snapshot is also at `http://127.0.0.1:8099/compat` while the front is running.
 
 ## Architecture
 
@@ -82,6 +96,8 @@ Full steps, network notes, tunables and troubleshooting: **[HOWTO.md](HOWTO.md)*
 | `front/ntsp_logic.py` | Hot-reloadable protocol logic, resume, fades (`logic-2026-12-06l`) |
 | `front/windows/` | `start-front.ps1`, `stop-front.ps1`, `open-firewall.ps1` |
 | `bridge/` | Docker image source: `bridge.py`, `Dockerfile`, `start.sh`, `docker-compose.yml`, env examples (`iretune-bridge`) |
+| `COMPATIBILITY.md` | Reported receiver models |
+| `front/compat_check.py` | Log summarizer for compatibility reports (`windows/compat-check.ps1` calls it) |
 | `tests/` | Offline smoke test (mock bridge + fake receiver), optional discovery test |
 
 ## Tests

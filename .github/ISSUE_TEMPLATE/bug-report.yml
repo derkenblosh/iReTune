@@ -1,0 +1,32 @@
+name: Bug report
+description: Something didn't work the way you expected
+title: "Bug: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For "does this work with my receiver?" please use a [compatibility report](https://github.com/derkenblosh/iReTune/issues/new?template=compatibility-report.yml) instead.
+  - type: input
+    id: model
+    attributes:
+      label: Receiver model
+      placeholder: e.g. TX-NR801
+  - type: input
+    id: version
+    attributes:
+      label: iReTune version
+      description: e.g. v0.1.0-beta, or the `shell.logic` value from http://127.0.0.1:8099/status
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what actually happened
+    validations:
+      required: true
+  - type: textarea
+    id: selftest
+    attributes:
+      label: Self-test or log excerpt
+      description: Prefer the output of `front/windows/compat-check.ps1` (or `python front/compat_check.py`). If you paste a log excerpt, please remove IP addresses and MACs first.
+      render: text

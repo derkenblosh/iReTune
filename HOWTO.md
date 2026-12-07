@@ -8,7 +8,7 @@ and the Spotify app on your phone.
 
 Contents: [Before you start](#before-you-start) · [1. Bridge](#1-docker-host-the-bridge) · [2. Front](#2-windows-pc-the-ntsp-front) ·
 [3. Receiver](#3-receiver-setup) · [4. First play](#4-first-play) · [Standby and the Radio tip](#standby-and-the-radio-tip) ·
-[Network notes](#network-notes) · [Tunables](#tunables) · [Updating](#updating) · [Troubleshooting](#troubleshooting) · [Known limitations](#known-limitations)
+[Network notes](#network-notes) · [Tunables](#tunables) · [Updating](#updating) · [Troubleshooting](#troubleshooting) · [Known limitations](#known-limitations) · [Is my receiver supported?](#is-my-receiver-supported)
 
 Placeholders used below: `<receiver-ip>`, `<docker-host-ip>`, `<pc-ip>`: replace with your own addresses.
 
@@ -79,20 +79,15 @@ On the TX-NR801 (check your manual's Net-Tune/client section; menu wording may d
 3. Change track, pause, resume: the display text updates (each update makes the receiver re-read the song; there can be a brief gap).
 
 Control playback from the Spotify app, or from the bridge HTTP endpoints: `/pause`, `/play_spotify`, `/skip_next`, `/skip_prev`, `/activate_play`.
-The receiver's own play, skip and pause buttons are not mapped to Spotify in this build (the front never saw a next/prev/pause opcode from the receiver; skip and pause events in testing always originated in Spotify, after which the front only refreshed the display).
+Play, pause, and skip from the receiver or its remote are coming in a future release and will be optional.
 
 ## Standby and the Radio tip
 
-The receiver's network chip is fragile around standby:
+Automatic reconnect after standby or a power cycle is only partly working. The simple workaround is to use the receiver's **iRadio** function (NET AUDIO > Radio, not the music-server side): leave or switch it there, then standby. When you power on later, it reconnects and Spotify resumes.
 
-- If you put the receiver in **standby while it is streaming from the Net-Tune server input, the network module can hang**; only a
-  full power cycle recovers it.
-- **Tip: before standby, switch NET AUDIO to "Radio"** (the internet-radio/iRadio side of NET AUDIO, not the music server). Then standby, and
-  when you power on later it re-logs in on its own, Spotify resumes automatically, and the display text is refreshed.
-- What you will see after power-on: a soft fade-in (about 1.8 s), then about 5 s later the display swaps from "1.Genres" to the song, which causes a ~0.8 s
-  gap that is masked: sound cuts to silence, stays quiet ~2 s, then fades up. Nothing to do.
-- The front cannot tell "Radio" from a normal login, so this extra refresh happens on any reconnect after standby.
-- The front pauses Spotify if the receiver stops reading while playing (standby or input change) and resumes it when the receiver logs in again.
+You'll hear a soft fade-in, then about 5 s later the display swaps from "1.Genres" to the song. That refresh causes a short gap that's masked (a couple of seconds of quiet, then a fade-up). Nothing to do.
+
+If you standby while it's still on the Net-Tune music server input, the network module can hang and only a full power cycle brings it back. The front pauses Spotify if the receiver stops reading, and resumes it when the receiver logs in again.
 
 ## Network notes
 
@@ -169,9 +164,11 @@ Logs: `docker logs iretune-bridge`, `front\ntsp_front.log`, status pages `:8097/
 ### Display says `Admin: ERR1/...`
 The receiver only decodes MP3 here. The bridge always produces MP3 320k; ERR1 means something else (e.g. a WAV test track) was selected. Replay from Spotify.
 
+### It didn't come back after standby or a power cycle
+Automatic reconnect is only partly working. The simple workaround is to use the receiver's **iRadio** function (NET AUDIO > Radio): leave or switch it there, and it reconnects and resumes. If you standby while it's still on the music-server input, the network module can hang; use iRadio next time, or do a full power cycle (it can take a few minutes to come back on the LAN).
+
 ### Receiver stuck on "Connecting..." / `ERR2` after restarting the front
-If the NTSP server is killed mid-session the receiver does **not** rediscover it: NET AUDIO toggling or pulling the cable did not help in testing; the display loops
-"Connecting..." then "ERR2" and it sends no discovery. A **full power cycle** (AC unplug) fixed it, and the LAN module needed ~6 minutes before it answered ping/discovery. So: avoid restarting the front while connected; prefer hot reload.
+If the NTSP server is stopped mid-session, the receiver often will not find it again (the display loops "Connecting..." then "ERR2"). Avoid restarting the front while it's connected; prefer a hot reload of the logic. If you're already stuck, a full power cycle (AC unplug) usually fixes it, and the LAN module may need a few minutes before it answers again.
 
 ### "No Track" or "1.Genres" on the display
 "1.Genres" is the NET AUDIO > Radio menu, replaced by the song a few seconds after reconnect (one masked gap). "No Track" flashes if `SONG_ID` is set to 1; keep 2.
@@ -185,9 +182,15 @@ The front refuses NTSP opcodes 0x300-0x3ff (the firmware-update range) whatever 
 ## Known limitations
 
 - Tested on a single TX-NR801 (firmware as shipped), Windows front, Linux Docker bridge. Everything else is untested.
-- The receiver's play, skip and pause buttons are not mapped to Spotify; use the Spotify app (or the bridge HTTP endpoints). Input/power switching needs a remote or an IR blaster (planned as a separate build).
-- Standby must be done while on NET AUDIO > Radio for automatic recovery.
+- Play, pause, and skip from the receiver or its remote are not available yet; use the Spotify app. They're coming in a future release and will be optional. Input/power switching needs a remote or an IR blaster (planned as a separate build).
+- Automatic reconnect after standby or a power cycle is only partly working. For now, use the receiver's **iRadio** function (NET AUDIO > Radio): leave or switch it there, and it reconnects and resumes.
 - The bridge also contains a built-in NTSP server (`NTSP_ENABLE=1`), but in testing the receiver found a Windows front and never connected to the in-container server (cause unresolved), so it is experimental.
 - One receiver, one Spotify device, one stream (all Spotify users share the same Connect device).
 - Audio is re-encoded to MP3 320k (the receiver's supported format), so it is not bit-perfect or gapless.
 - The unauthenticated HTTP control ports must stay on your LAN.
+
+## Is my receiver supported?
+
+The TX-NR801 is verified. Other Net-Tune-era models that speak NTSP will probably work, but we need reports. See [COMPATIBILITY.md](COMPATIBILITY.md).
+
+After a short session (play a song, and if you can, standby then power on while on iRadio), run `front/windows/compat-check.ps1` or `python front/compat_check.py` and [open a compatibility report](https://github.com/derkenblosh/iReTune/issues/new?template=compatibility-report.yml). The helper strips IP addresses and MACs. While the front is running you can also open `http://127.0.0.1:8099/compat`.

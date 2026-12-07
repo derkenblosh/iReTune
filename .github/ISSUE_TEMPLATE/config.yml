@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Compatibility list
+    url: https://github.com/derkenblosh/iReTune/blob/main/COMPATIBILITY.md
+    about: See which receivers have been reported working, and how to add yours.

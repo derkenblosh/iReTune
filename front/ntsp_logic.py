@@ -293,8 +293,17 @@ def handle(S, op, body, seq, sock):
     if op in (0x0b, 0x0a) and CL.login_done != CL.conn_id:
         CL.login_done = CL.conn_id
         conn = CL.conn_id; threading.Thread(target=lambda: (time.sleep(3), S.call('on_login', conn)), daemon=True).start()
+    if op == 0x0e and len(body) > 4:
+        name = body[4:].split(b'\0', 1)[0].decode('latin-1', 'replace').strip()
+        if name:
+            _st(S)['client_name'] = name
+            S.log('  client name %r' % name)
+    if op == 0x0c and len(body) >= 8:
+        _st(S)['product_id'] = '%08X' % (a(1) & 0xffffffff); S.log('  product id %s' % _st(S)['product_id'])
+    if op == 0x0d and len(body) >= 8:
+        _st(S)['firmware_id'] = '%08X' % (a(1) & 0xffffffff); S.log('  firmware id %s' % _st(S)['firmware_id'])
     if op == 0x800: return reply(st0 + b'http://www.onkyo.net/\0', 'PresURL')
-    if op == 0x08: return reply(struct.pack('<I', S.VER), 'Version')
+    if op == 0x08: return reply(struct.pack('<I', S.VER), 'Version %#x' % S.VER)
     if op in (0x0e, 0x600, 0x601, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x700, 0x42, 0x1000a, 0x10009):
         return reply(st0, 'ok op=%#x' % op, quiet=(op == 0x700))
     if op in (0x03, 0x35, 0x10003, 0x10035, 0x30):
@@ -374,8 +383,25 @@ def on_login(S, conn):
     else: S.log('receiver logged in; Spotify %s -> waiting for playback' % S.META.state)
 
 # ---------------------------------------------------------------- HTTP extras
+def compat_state(S):
+    """Live session snapshot for a compatibility report. No addresses."""
+    st = _st(S); CL = S.CL
+    return {
+        'front_logic': VERSION,
+        'receiver_name': st.get('client_name') or None,
+        'product_id': st.get('product_id'),
+        'firmware_id': st.get('firmware_id'),
+        'protocol_version': '0x%08X' % S.VER,
+        'sessions': CL.sessions,
+        'connected': bool(CL.cmnd),
+        'login_ok': bool(CL.login_done) and CL.login_done == CL.conn_id,
+        'playback_status': {1: 'playing', 2: 'idle'}.get(CL.status),
+        'standby_reconnect_armed': bool(st.get('post_standby')),
+    }
+
 def http(S, path):
     st = _st(S)
+    if path.startswith('/compat'): return compat_state(S)
     if path.startswith('/push'): return {'pushed': push_play(S, 'http /push')}
     if path.startswith('/refresh'): request_refresh(S, 'http /refresh', delay=0); return {'queued': True}
     if path.startswith('/srq'):
